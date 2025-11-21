@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Journal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #050b09;
+      --bg-elevated: #0c1511;
+      --border: #1f2b24;
+      --accent: #0b5d3b;
+      --accent-soft: #114e36;
+      --accent-light: #37c978;
+      --text-main: #f4f7f4;
+      --text-muted: #a5b5aa;
+      --danger: #ff7070;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    header {
+      background: linear-gradient(135deg, #07291a, #0b5d3b);
+      color: var(--text-main);
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #050b09;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease-out;
+    }
+
+    .tab.active {
+      border-bottom-color: var(--accent-light);
+      font-weight: 600;
+      color: var(--accent-light);
+      background: rgba(11, 93, 59, 0.18);
+    }
+
+    .container {
+      padding: 12px 16px 80px;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      color: var(--accent-light);
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 60px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      box-sizing: border-box;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 1px rgba(55,201,120,0.4);
+    }
+
+    .small-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .small-row textarea {
+      min-height: 44px;
+    }
+
+    button {
+      margin-top: 10px;
+      margin-right: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.secondary {
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    button.danger {
+      background: #7a1b1b;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .status {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--accent-light);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .history {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .history h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .entry {
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .entry-header {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .entry-preview {
+      font-size: 12px;
+      color: var(--text-main);
+      max-height: 40px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    .full-summary-bar {
+      margin-top: 12px;
+      margin-bottom: 8px;
+      padding: 10px;
+      background: #06130d;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .full-summary-bar strong {
+      color: var(--accent-light);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Daily Journal</h1>
+    <p>Morning check-in & evening reflection</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-morning">Morning</div>
+    <div class="tab" id="tab-evening">Evening</div>
+  </div>
+
+  <div class="container">
+
+    <div class="full-summary-bar">
+      <strong>Full-Day Summary</strong>
+      <span>Combine your latest Morning + Evening entries into one report.</span>
+      <button class="secondary" onclick="generateFullDaySummary()">📋 Full-Day Summary</button>
+      <button class="danger" onclick="clearForms()">🆕 New Day (Clear Fields)</button>
+      <span class="status" id="full-summary-status"></span>
+    </div>
+
+    <!-- Morning Form -->
+    <div id="morning-section">
+      <h2>🌅 Morning Check-In</h2>
+
+      <label>Who am I choosing to be today?</label>
+      <textarea id="m_identity"></textarea>
+
+      <label>What quality do I want to embody today?</label>
+      <textarea id="m_quality"></textarea>
+
+      <label>Gratitude – 3 things</label>
+      <div class="small-row">
+        <textarea id="m_g1" placeholder="1"></textarea>
+        <textarea id="m_g2" placeholder="2"></textarea>
+        <textarea id="m_g3" placeholder="3"></textarea>
+      </div>
+
+      <label>Top 3 priorities for today (aligned with my identity)</label>
+      <div class="small-row">
+        <textarea id="m_p1" placeholder="1"></textarea>
+        <textarea id="m_p2" placeholder="2"></textarea>
+        <textarea id="m_p3" placeholder="3"></textarea>
+      </div>
+
+      <label>Emotional tone for the day (how I want to feel)</label>
+      <textarea id="m_emotion"></textarea>
+
+      <label>Habits to reinforce today</label>
+      <textarea id="m_habits"></textarea>
+
+      <label>Leadership intention</label>
+      <textarea id="m_leadership"></textarea>
+
+      <label>Reading reflection (optional)</label>
+      <textarea id="m_reading"></textarea>
+
+      <label>Calendar & task alignment – what must get done, what can wait</label>
+      <textarea id="m_calendar"></textarea>
+
+      <div>
+        <button onclick="saveEntry('morning')">💾 Save Morning Entry</button>
+        <button class="secondary" onclick="generateSummary('morning')">📋 Morning Summary</button>
+      </div>
+      <div class="status" id="morning-status"></div>
+      <div class="status" id="morning-summary-status"></div>
+
+      <div class="history" id="morning-history">
+        <h3>Morning history</h3>
+      </div>
+    </div>
+
+    <!-- Evening Form -->
+    <div id="evening-section" style="display:none;">
+      <h2>🌙 Evening Reflection</h2>
+
+      <label>What went well today?</label>
+      <textarea id="e_well"></textarea>
+
+      <label>What challenged me?</label>
+      <textarea id="e_challenge"></textarea>
+
+      <label>Did I act like the leader I chose to be this morning?</label>
+      <textarea id="e_identity_align"></textarea>
+
+      <label>Where was I aligned? Where was I out of alignment?</label>
+      <textarea id="e_alignment"></textarea>
+
+      <label>What emotion led most of my day? Did it support or drain me?</label>
+      <textarea id="e_emotion"></textarea>
+
+      <label>One thing I’ll do better tomorrow</label>
+      <textarea id="e_better"></textarea>
+
+      <div>
+        <button onclick="saveEntry('evening')">💾 Save Evening Entry</button>
+        <button class="secondary" onclick="generateSummary('evening')">📋 Evening Summary</button>
+      </div>
+      <div class="status" id="evening-status"></div>
+      <div class="status" id="evening-summary-status"></div>
+
+      <div class="history" id="evening-history">
+        <h3>Evening history</h3>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'victoria_journal_entries_v1';
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error(e);
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function saveEntry(type) {
+      const entries = loadEntries();
+      const now = new Date();
+      const timestamp = now.toLocaleString();
+
+      let data = { type, timestamp };
+
+      if (type === 'morning') {
+        data.m_identity = document.getElementById('m_identity').value;
+        data.m_quality = document.getElementById('m_quality').value;
+        data.m_g1 = document.getElementById('m_g1').value;
+        data.m_g2 = document.getElementById('m_g2').value;
+        data.m_g3 = document.getElementById('m_g3').value;
+        data.m_p1 = document.getElementById('m_p1').value;
+        data.m_p2 = document.getElementById('m_p2').value;
+        data.m_p3 = document.getElementById('m_p3').value;
+        data.m_emotion = document.getElementById('m_emotion').value;
+        data.m_habits = document.getElementById('m_habits').value;
+        data.m_leadership = document.getElementById('m_leadership').value;
+        data.m_reading = document.getElementById('m_reading').value;
+        data.m_calendar = document.getElementById('m_calendar').value;
+      } else {
+        data.e_well = document.getElementById('e_well').value;
+        data.e_challenge = document.getElementById('e_challenge').value;
+        data.e_identity_align = document.getElementById('e_identity_align').value;
+        data.e_alignment = document.getElementById('e_alignment').value;
+        data.e_emotion = document.getElementById('e_emotion').value;
+        data.e_better = document.getElementById('e_better').value;
+      }
+
+      entries.push(data);
+      saveEntries(entries);
+      renderHistory();
+
+      const statusEl = document.getElementById(type + '-status');
+      statusEl.textContent = 'Saved at ' + timestamp;
+      setTimeout(() => statusEl.textContent = '', 4000);
+    }
+
+    function renderHistory() {
+      const entries = loadEntries();
+      const morningContainer = document.getElementById('morning-history');
+      const eveningContainer = document.getElementById('evening-history');
+
+      morningContainer.innerHTML = '<h3>Morning history</h3>';
+      eveningContainer.innerHTML = '<h3>Evening history</h3>';
+
+      const morningEntries = entries.filter(e => e.type === 'morning').slice().reverse();
+      const eveningEntries = entries.filter(e => e.type === 'evening').slice().reverse();
+
+      morningEntries.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `
+          <div class="entry-header">
+            <span>${entry.timestamp}</span>
+            <span>Morning</span>
+          </div>
+          <div class="entry-preview">
+            ${ (entry.m_identity || '').slice(0, 80) || '(no identity text)' }
+          </div>
+        `;
+        morningContainer.appendChild(div);
+      });
+
+      eveningEntries.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `
+          <div class="entry-header">
+            <span>${entry.timestamp}</span>
+            <span>Evening</span>
+          </div>
+          <div class="entry-preview">
+            ${ (entry.e_well || '').slice(0, 80) || '(no reflection text)' }
+          </div>
+        `;
+        eveningContainer.appendChild(div);
+      });
+    }
+
+    function generateSummary(type) {
+      const entries = loadEntries();
+      const entry = entries.filter(e => e.type === type).slice(-1)[0];
+      const statusId = type + '-summary-status';
+      const statusEl = document.getElementById(statusId);
+
+      if (!entry) {
+        statusEl.textContent = 'No saved ' + type + ' entry to summarize.';
+        statusEl.classList.add('error');
+        return;
+      } else {
+        statusEl.classList.remove('error');
+      }
+
+      let summary = `📝 Daily Journal — ${entry.timestamp}  ·  ${type.charAt(0).toUpperCase() + type.slice(1)} Entry\n\n`;
+
+      if (type === 'morning') {
+        summary += `✨ Identity:\n${entry.m_identity || ''}\n\n`;
+        summary += `🙏 Gratitude:\n1. ${entry.m_g1 || ''}\n2. ${entry.m_g2 || ''}\n3. ${entry.m_g3 || ''}\n\n`;
+        summary += `🎯 Top Priorities:\n1. ${entry.m_p1 || ''}\n2. ${entry.m_p2 || ''}\n3. ${entry.m_p3 || ''}\n\n`;
+        summary += `💛 Emotional Tone:\n${entry.m_emotion || ''}\n\n`;
+        summary += `🏅 Leadership Intention:\n${entry.m_leadership || ''}\n\n`;
+        summary += `📚 Reading Insight:\n${entry.m_reading || ''}\n\n`;
+        summary += `🗂️ Task Alignment:\n${entry.m_calendar || ''}\n\n`;
+      } else {
+        summary += `🏆 What went well:\n${entry.e_well || ''}\n\n`;
+        summary += `⚠ What challenged me:\n${entry.e_challenge || ''}\n\n`;
+        summary += `🧠 Identity Alignment:\n${entry.e_identity_align || ''}\n\n`;
+        summary += `🎭 Emotional Reflection:\n${entry.e_emotion || ''}\n\n`;
+        summary += `➡ One thing to do better tomorrow:\n${entry.e_better || ''}\n\n`;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => {
+          statusEl.textContent = 'Summary copied to clipboard. Paste into Apple Notes.';
+        }).catch(() => {
+          statusEl.textContent = 'Summary ready. Copy from dialog or console.';
+          console.log(summary);
+          alert(summary);
+        });
+      } else {
+        statusEl.textContent = 'Summary ready. Copy from dialog or console.';
+        console.log(summary);
+        alert(summary);
+      }
+    }
+
+    function generateFullDaySummary() {
+      const entries = loadEntries();
+      const fullStatus = document.getElementById('full-summary-status');
+
+      const morning = entries.filter(e => e.type === 'morning').slice(-1)[0];
+      const evening = entries.filter(e => e.type === 'evening').slice(-1)[0];
+
+      if (!morning && !evening) {
+        fullStatus.textContent = 'No entries found to summarize.';
+        fullStatus.classList.add('error');
+        return;
+      }
+      fullStatus.classList.remove('error');
+
+      let summary = '📝 Daily Journal — Full Day Summary\n\n';
+
+      if (morning) {
+        summary += `🌅 Morning (${morning.timestamp})\n`;
+        summary += `✨ Identity:\n${morning.m_identity || ''}\n\n`;
+        summary += `🙏 Gratitude:\n1. ${morning.m_g1 || ''}\n2. ${morning.m_g2 || ''}\n3. ${morning.m_g3 || ''}\n\n`;
+        summary += `🎯 Top Priorities:\n1. ${morning.m_p1 || ''}\n2. ${morning.m_p2 || ''}\n3. ${morning.m_p3 || ''}\n\n`;
+        summary += `💛 Emotional Tone:\n${morning.m_emotion || ''}\n\n`;
+        summary += `🏅 Leadership Intention:\n${morning.m_leadership || ''}\n\n`;
+        summary += `📚 Reading Insight:\n${morning.m_reading || ''}\n\n`;
+        summary += `🗂️ Task Alignment:\n${morning.m_calendar || ''}\n\n`;
+      } else {
+        summary += '🌅 Morning: (no entry)\n\n';
+      }
+
+      if (evening) {
+        summary += `🌙 Evening (${evening.timestamp})\n`;
+        summary += `🏆 What went well:\n${evening.e_well || ''}\n\n`;
+        summary += `⚠ What challenged me:\n${evening.e_challenge || ''}\n\n`;
+        summary += `🧠 Identity Alignment:\n${evening.e_identity_align || ''}\n\n`;
+        summary += `🎭 Emotional Reflection:\n${evening.e_emotion || ''}\n\n`;
+        summary += `➡ One thing to do better tomorrow:\n${evening.e_better || ''}\n\n`;
+      } else {
+        summary += '🌙 Evening: (no entry)\n\n';
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => {
+          fullStatus.textContent = 'Full-day summary copied. Paste into Apple Notes.';
+        }).catch(() => {
+          fullStatus.textContent = 'Full-day summary ready. Check dialog or console.';
+          console.log(summary);
+          alert(summary);
+        });
+      } else {
+        fullStatus.textContent = 'Full-day summary ready. Check dialog or console.';
+        console.log(summary);
+        alert(summary);
+      }
+    }
+
+    function clearForms() {
+      const ids = [
+        'm_identity','m_quality','m_g1','m_g2','m_g3',
+        'm_p1','m_p2','m_p3','m_emotion','m_habits',
+        'm_leadership','m_reading','m_calendar',
+        'e_well','e_challenge','e_identity_align',
+        'e_alignment','e_emotion','e_better'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      ['morning-status','evening-status','morning-summary-status','evening-summary-status','full-summary-status']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = '';
+            el.classList.remove('error');
+          }
+        });
+    }
+
+    const tabMorning = document.getElementById('tab-morning');
+    const tabEvening = document.getElementById('tab-evening');
+    const morningSection = document.getElementById('morning-section');
+    const eveningSection = document.getElementById('evening-section');
+
+    tabMorning.addEventListener('click', () => {
+      tabMorning.classList.add('active');
+      tabEvening.classList.remove('active');
+      morningSection.style.display = '';
+      eveningSection.style.display = 'none';
+    });
+
+    tabEvening.addEventListener('click', () => {
+      tabEvening.classList.add('active');
+      tabMorning.classList.remove('active');
+      eveningSection.style.display = '';
+      morningSection.style.display = 'none';
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>
